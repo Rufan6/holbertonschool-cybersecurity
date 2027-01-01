@@ -1,2 +1,9 @@
 #!/bin/bash
-xargs -d '\n' -I{} sh -c 'if id "$1" >/dev/null 2>&1; then usermod -L "$1" && echo "User $1 locked"; else echo "User $1 not found"; fi' _ {} < "$1"
+while IFS= read -r user || [[ -n $user ]]; do
+    [[ -z $user ]] && continue
+    if id "$user" &>/dev/null; then
+        usermod -L "$user" && echo "User $user locked"
+    else
+        echo "User $user not found"
+    fi
+done < "$1"
